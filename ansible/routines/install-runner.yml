@@ -1,0 +1,86 @@
+---
+- name: Install and configure GitHub Actions Runner
+  hosts: builder
+  become: true
+  vars:
+    runner_user: "deployer"
+    runner_dir: "/home/deployer/actions-runner"
+  tasks:
+    - name: Fail if variables are not provided
+      ansible.builtin.fail:
+        msg: "You must provide github_owner, github_repo, and github_pat as --extra-vars"
+      when: github_owner is not defined or github_repo is not defined or github_pat is not defined
+
+    - name: Get latest runner version
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/actions/runner/releases/latest"
+        headers:
+          Authorization: "token {{ github_pat }}"
+        return_content: true
+      register: latest_release
+
+    - name: Set runner version facts
+      ansible.builtin.set_fact:
+        runner_version: "{{ (latest_release.json.tag_name | replace('v', '')) }}"
+        runner_download_url: "https://github.com/actions/runner/releases/download/v{{ (latest_release.json.tag_name | replace('v', '')) }}/actions-runner-linux-x64-{{ (latest_release.json.tag_name | replace('v', '')) }}.tar.gz"
+
+    - name: Create runner directory
+      ansible.builtin.file:
+        path: "{{ runner_dir }}"
+        state: directory
+        owner: "{{ runner_user }}"
+        group: "{{ runner_user }}"
+        mode: '0755'
+
+    - name: Download the runner
+      ansible.builtin.get_url:
+        url: "{{ runner_download_url }}"
+        dest: "{{ runner_dir }}/actions-runner.tar.gz"
+        owner: "{{ runner_user }}"
+        group: "{{ runner_user }}"
+        mode: '0644'
+      become: true
+      become_user: "{{ runner_user }}"
+
+    - name: Extract the runner
+      ansible.builtin.unarchive:
+        src: "{{ runner_dir }}/actions-runner.tar.gz"
+        dest: "{{ runner_dir }}"
+        owner: "{{ runner_user }}"
+        group: "{{ runner_user }}"
+        remote_src: true
+      become: true
+      become_user: "{{ runner_user }}"
+
+    - name: Get runner registration token
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ github_owner }}/{{ github_repo }}/actions/runners/registration-token"
+        method: POST
+        headers:
+          Authorization: "token {{ github_pat }}"
+          Accept: "application/vnd.github.v3+json"
+        status_code: 201
+        return_content: true
+      register: reg_token
+
+    - name: Configure the runner
+      ansible.builtin.command:
+        cmd: >
+          ./config.sh --unattended
+          --url "https://github.com/{{ github_owner }}/{{ github_repo }}"
+          --token "{{ reg_token.json.token }}"
+          --name "{{ ansible_facts.hostname }}"
+          --labels "self-hosted,ubuntu-24,x64"
+          --replace
+        chdir: "{{ runner_dir }}"
+        creates: "{{ runner_dir }}/.runner"
+      become: true
+      become_user: "{{ runner_user }}"
+
+    - name: Install and start the service
+      ansible.builtin.command:
+        cmd: ./svc.sh {{ item }}
+        chdir: "{{ runner_dir }}"
+      loop:
+        - "install {{ runner_user }}"
+        - "start"

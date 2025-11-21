@@ -1,0 +1,35 @@
+---
+- name: Create and configure deployer user
+  hosts: all
+  become: true
+  tasks:
+    - name: Create the 'deployer' user
+      ansible.builtin.user:
+        name: deployer
+        shell: /bin/bash
+        create_home: true
+
+    - name: Add 'deployer' user to the 'docker' group
+      ansible.builtin.user:
+        name: deployer
+        groups: docker
+        append: true
+
+    - name: Make sure .ssh directory exists for deployer
+      ansible.builtin.file:
+        path: /home/deployer/.ssh
+        state: directory
+        owner: deployer
+        group: deployer
+        mode: '0700'
+
+    - name: Copy root's authorized key to deployer
+      ansible.builtin.copy:
+        # This is the key Terraform installed via ssh_key_name
+        src: /root/.ssh/authorized_keys
+        dest: /home/deployer/.ssh/authorized_keys
+        owner: deployer
+        group: deployer
+        mode: '0600'
+        # Copy the file on the remote machine
+        remote_src: true

@@ -1,0 +1,15 @@
+---
+- name: 1. Setup servers (nodes)
+  ansible.builtin.import_playbook: setup-server.yml
+
+- name: 2. Setup builder
+  ansible.builtin.import_playbook: setup-builder.yml
+
+- name: 3. Create the deployer user
+  ansible.builtin.import_playbook: add-deployer-user.yml
+
+- name: 4. Configure the Docker Swarm
+  ansible.builtin.import_playbook: configure-swarm.yml
+
+- name: 5. Install GitHub Runner on builder
+  ansible.builtin.import_playbook: install-runner.yml

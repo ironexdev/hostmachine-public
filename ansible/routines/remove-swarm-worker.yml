@@ -1,0 +1,19 @@
+---
+- name: Safely remove a worker from the Swarm
+  hosts: manager
+  gather_facts: false
+  tasks:
+    - name: Fail if node_hostname is not provided
+      ansible.builtin.fail:
+        msg: "You must provide the node hostname. e.g. --extra-vars \"node_hostname=hostmachine-swarm-worker-2\""
+      when: node_hostname is not defined
+
+    - name: Drain the node
+      ansible.builtin.command: "docker node update --availability drain {{ node_hostname }}"
+      register: drain_status
+      changed_when: "'updated' in drain_status.stdout"
+
+    - name: Remove the node from the swarm
+      ansible.builtin.command: "docker node rm {{ node_hostname }}"
+      register: rm_status
+      changed_when: "'(removed)' in rm_status.stderr"

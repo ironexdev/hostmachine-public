@@ -1,0 +1,9 @@
+#!/bin/sh
+
+set -e
+
+. bin/env
+
+. bin/ansible/virtual-env
+
+ansible-playbook -i ansible/digitalocean.yml ansible/routines/init.yml --extra-vars "github_owner=$GITHUB_OWNER github_repo=$GITHUB_REPO github_pat=$GITHUB_PAT"

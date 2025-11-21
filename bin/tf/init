@@ -1,0 +1,6 @@
+#!/bin/sh
+
+set -e
+
+# https://developer.hashicorp.com/terraform/cli/commands/init
+terraform init

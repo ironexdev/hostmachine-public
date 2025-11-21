@@ -1,0 +1,17 @@
+#!/bin/sh
+
+set -e
+
+# Check if virtual environment is active; activate if not.
+if [ -z "$VIRTUAL_ENV" ]; then
+  echo "Virtual environment not active. Activating..."
+  # Check if the activate script exists
+  if [ -f ".venv/bin/activate" ]; then
+    # Load venv variables into this script's session
+    . .venv/bin/activate
+  else
+    echo "Error: .venv/bin/activate not found."
+    echo "Please create the venv first. "
+    exit 1
+  fi
+fi

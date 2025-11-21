@@ -1,0 +1,18 @@
+#!/bin/sh
+
+set -e
+
+. bin/env
+
+. bin/ansible/virtual-env
+
+# Check if a hostname argument is provided
+if [ -z "$1" ];
+then
+  echo "Error: You must provide a node hostname as an argument."
+  echo "Usage: $0 <node-hostname>"
+  exit 1
+fi
+
+# Use the first command-line argument ($1) as the node_hostname
+ansible-playbook -i ansible/digitalocean.yml ansible/routines/remove-swarm-worker.yml --extra-vars "node_hostname=$1"

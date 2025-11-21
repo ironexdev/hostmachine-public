@@ -1,0 +1,26 @@
+env.secret
+ps.txt
+.venv
+
+# Local .terraform directories
+.terraform
+.terraform/
+
+# .tfstate files
+terraform.tfstate
+terraform.tfstate.backup
+
+# State lock info file
+.terraform.tfstate.lock.info
+
+# Exclude .tfvars files to avoid committing sensitive variables
+*.tfvars
+
+# Exclude .tfvars
+terraform.tfvars
+*.tfvars.json
+
+# Exclude override files
+*.tfoverride
+*.tfoverride.hcl
+.idea

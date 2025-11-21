@@ -1,0 +1,21 @@
+#!/bin/sh
+
+set -e
+
+# The terraform import command brings existing, manually-created resources under Terraform's management by updating the state file.
+
+# The Terraform resource address (e.g., digitalocean_domain.main)
+RESOURCE_ADDRESS=$1
+
+# The remote resource ID (e.g., "by-ironex.com" or a numeric ID)
+RESOURCE_ID=$2
+
+if [ -z "$RESOURCE_ADDRESS" ] || [ -z "$RESOURCE_ID" ]; then
+  echo "Error: You must provide a resource address and a resource ID."
+  echo "Usage: $0 <resource_address> <resource_id>"
+  echo "Example: $0 digitalocean_domain.main by-ironex.com"
+  exit 1
+fi
+
+# https://developer.hashicorp.com/terraform/cli/commands/import
+terraform import -var-file="terraform.tfvars" "$RESOURCE_ADDRESS" "$RESOURCE_ID"

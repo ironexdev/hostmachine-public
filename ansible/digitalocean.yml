@@ -1,0 +1,16 @@
+plugin: digitalocean.cloud.droplets
+attributes:
+  - networks
+  - name
+  - tags
+compose:
+  private_ip: "networks.v4 | selectattr('type', '==', 'private') | map(attribute='ip_address') | first"
+  ansible_host: "networks.v4 | selectattr('type', '==', 'public') | map(attribute='ip_address') | first"
+groups:
+  manager: "name == lookup('env', 'DROPLET_PREFIX') ~ '-manager'"
+  workers: "name.startswith(lookup('env', 'DROPLET_PREFIX') ~ '-worker-')"
+  builder: "name == lookup('env', 'DROPLET_PREFIX') ~ '-builder'"
+  swarm: "name == lookup('env', 'DROPLET_PREFIX') ~ '-manager' or name.startswith(lookup('env', 'DROPLET_PREFIX') ~ '-worker-')"
+keyed_groups:
+  - key: tags
+    prefix: tag

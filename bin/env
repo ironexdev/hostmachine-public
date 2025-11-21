@@ -1,0 +1,10 @@
+#!/bin/sh
+
+export ANSIBLE_CONFIG=ansible/ansible.cfg
+export ANSIBLE_PRIVATE_KEY_FILE="/home/ironex/.ssh/id_ed25519"
+export DROPLET_PREFIX="hostmachine-swarm"
+
+export GITHUB_OWNER="ironexdev"
+export GITHUB_REPO="relentless"
+
+. bin/env.secret
